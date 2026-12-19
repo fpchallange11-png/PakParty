@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PAK PARTY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root { --bg:#05261f; --card:#0b3d30; --gold:#d4af37; --gold2:#f5d77a; --txt:#f4f1e6; --mut:#9fbfb5; }
   * { box-sizing: border-box; }
@@ -35,6 +36,7 @@
   .modal .card { max-width:360px; width:100%; }
   .soon { opacity:.5; }
   small { color:var(--mut); }
+  input { width:100%; padding:8px; border-radius:8px; border:1px solid var(--gold); background:#062d24; color:var(--txt); }
 </style>
 </head>
 <body>
@@ -44,13 +46,21 @@
     <span id="coins">🪙 0</span><span id="dia">💎 0</span>
   </div>
 </header>
-<main id="app"></main>
+
+<main>
+  <!-- لاگ اِن کا حصہ -->
+  <div id="login" class="card" style="display:none">
+    <h3 style="color:var(--gold);margin-top:0">PAK PARTY میں خوش آمدید</h3>
+    <button class="btn" onclick="loginGoogle()">Gmail سے لاگ اِن</button>
+  </div>
+  <div id="app"></div>
+</main>
 <nav id="nav"></nav>
 
 <div class="modal" id="agree">
   <div class="card">
     <h3 style="color:var(--gold)">شرائط و ضوابط</h3>
-    <p><small>ایپ استعمال کرنے سے پہلے یہ مان لیں: ڈائمنڈز ایپ کے اندر ہی رہیں گے اور کسی کو منتقل یا نقد میں نہیں ہوں گے۔ کوائن صرف گوگل پلے سے خریدے جائیں گے۔ قواعد کی خلاف ورزی پر اکاؤنٹ معطل یا بند ہو سکتا ہے۔ لائیو رومز میں رپورٹ اور بلاک کا نظام دستیاب ہے۔ حتمی متن وکیل سے منظور کروا کر شامل کیا جائے گا۔</small></p>
+    <p><small>ایپ استعمال کرنے سے پہلے یہ مان لیں: ڈائمنڈز ایپ کے اندر ہی رہیں گے اور کسی کو منتقل یا نقد میں نہیں ہوں گے۔ کوائن صرف گوگل پلے سے خریدے جائیں گے۔ قواعد کی خلاف ورزی پر اکاؤنٹ معطل یا بند ہو سکتا ہے۔ حتمی متن وکیل سے منظور کروا کر شامل کیا جائے گا۔</small></p>
     <button class="btn" onclick="acceptTerms()">قبول کریں</button>
   </div>
 </div>
@@ -60,9 +70,15 @@
 </div>
 
 <script>
+// ===== Supabase کنکشن =====
+const SUPABASE_URL = 'YOUR_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ===== ایپ کی حالت (فی الحال نمونہ ڈیٹا) =====
 const S = {
-  tab: 'home', coins: 500000, dia: 0, agreed: false, staff: false,
-  room: { title: 'چِل زون', bg: 1, seats: [
+  tab: 'home', coins: 500000, dia: 0, agreed: false, staff: false, user: null,
+  room: { title: 'چِل زون', seats: [
     {n:'Host', vip:true}, {n:'Ali'}, null, {n:'Sara'},
     null, {n:'Ahmed'}, null, null ]},
   gifts: [
@@ -87,6 +103,30 @@ const S = {
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 
+// ===== لاگ اِن =====
+async function loginGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href.split('?')[0] }
+  });
+  if (error) alert(error.message);
+}
+
+async function checkSession() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    S.user = data.session.user;
+    $('login').style.display = 'none';
+  } else {
+    S.user = null;
+    $('login').style.display = 'block';
+  }
+  render();
+}
+
+sb.auth.onAuthStateChange(() => checkSession());
+
+// ===== نیویگیشن اور صفحات =====
 function tabs() {
   const list = [['home','ہوم'],['store','اسٹور'],['profile','پروفائل'],['admin','ایڈمن']];
   $('nav').innerHTML = list
@@ -117,7 +157,6 @@ function home() {
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="btn" onclick="openGift()">🎁 تحفہ</button>
       <button class="btn ghost" onclick="toast('مائیک کی درخواست بھیج دی گئی')">🎤 مائیک مانگیں</button>
-      <button class="btn ghost" onclick="toast('بیک گراؤنڈ VIP 1 سے بدلا جا سکتا ہے')">🖼️ بیک گراؤنڈ</button>
     </div>
   </div>
   <div class="card">
@@ -145,16 +184,17 @@ function store() {
 }
 
 function profile() {
+  const name = S.user ? (S.user.email || 'صارف') : 'مہمان';
   return `
   <div class="card" style="text-align:center">
     <div class="seat frame-vip" style="width:110px;margin:auto">آپ</div>
-    <h3>آپ کا نام</h3><small>ID: PP-10293</small>
+    <h3>${name}</h3>
     <p><span class="tag">VIP 0</span></p>
-    <p><small>بایو یہاں لکھیں</small></p>
   </div>
   <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">دوستی (BFF)</h4>
     <small>BFF لگانے کے لیے 1,00,000 کوائن درکار ہیں۔ ختم کرنا مفت ہے۔</small><br>
-    <button class="btn" style="margin-top:8px" onclick="toast('کسی دوسرے یوزر کی ID درج کریں')">BFF لگائیں</button></div>`;
+    <button class="btn" style="margin-top:8px" onclick="toast('کسی دوسرے یوزر کی ID درج کریں')">BFF لگائیں</button></div>
+  <div class="card"><button class="btn ghost" onclick="logout()">لاگ آؤٹ</button></div>`;
 }
 
 function admin() {
@@ -164,6 +204,9 @@ function admin() {
     <p><span class="soon">تفصیلی ٹولز بعد میں</span></p></div>`;
 }
 
+async function logout() { await sb.auth.signOut(); }
+
+// ===== روم اور تحفے (نمونہ) =====
 function joinSeat(i){
   if (S.room.seats[i]) return;
   S.room.seats[i] = {n:'آپ'}; render();
@@ -189,7 +232,7 @@ function sendGift(i){
   toast(`${name} بھیج دیا گیا۔ ${fmt(price)} ڈائمنڈز وصول کنندہ کو ملے`);
 }
 
-function acceptTerms(){ S.agreed = true; $('agree').classList.remove('show'); render(); }
+function acceptTerms(){ S.agreed = true; $('agree').classList.remove('show'); }
 
 function toast(msg){
   const t = document.createElement('div');
@@ -198,10 +241,9 @@ function toast(msg){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 2200);
 }
 
-// ڈیمو کے لیے: یہ URL کے ساتھ ?staff=1 لگانے سے ایڈمن ٹیب دکھتا ہے
-if (new URLSearchParams(location.search).get('staff')) S.staff = true;
+// ===== شروع =====
 if (!S.agreed) $('agree').classList.add('show');
-render();
+checkSession();
 </script>
 </body>
 </html>
