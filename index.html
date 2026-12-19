@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PAK PARTY</title>
+<style>
+  :root { --bg:#05261f; --card:#0b3d30; --gold:#d4af37; --gold2:#f5d77a; --txt:#f4f1e6; --mut:#9fbfb5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--txt); padding-bottom:70px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px;
+           border-bottom:1px solid var(--gold); background:#042019; position:sticky; top:0; z-index:5; }
+  .brand { color:var(--gold); font-weight:800; letter-spacing:1px; }
+  .wallet span { margin-inline-start:10px; font-size:13px; color:var(--gold2); }
+  main { padding:14px; }
+  .card { background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .btn { background:linear-gradient(var(--gold2),var(--gold)); color:#1a1300; border:0; border-radius:10px;
+         padding:9px 14px; font-weight:700; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--gold); border:1px solid var(--gold); }
+  .btn:disabled { opacity:.4; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#042019; border-top:1px solid var(--gold); }
+  nav button { flex:1; padding:12px 0; background:none; border:0; color:var(--mut); font-size:13px; }
+  nav button.on { color:var(--gold); font-weight:700; }
+  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .seat { aspect-ratio:1; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center;
+          justify-content:center; font-size:11px; text-align:center; background:#062d24; }
+  .seat.empty { color:var(--mut); border-style:dashed; }
+  .frame-vip { box-shadow:0 0 12px var(--gold2); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .gift { text-align:center; font-size:13px; }
+  .gift b { display:block; color:var(--gold2); }
+  .tag { display:inline-block; background:var(--gold); color:#1a1300; border-radius:6px; padding:2px 8px; font-size:12px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; padding:20px; z-index:9; }
+  .modal.show { display:flex; }
+  .modal .card { max-width:360px; width:100%; }
+  .soon { opacity:.5; }
+  small { color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PAK PARTY</div>
+  <div class="wallet">
+    <span id="coins">🪙 0</span><span id="dia">💎 0</span>
+  </div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<div class="modal" id="agree">
+  <div class="card">
+    <h3 style="color:var(--gold)">شرائط و ضوابط</h3>
+    <p><small>ایپ استعمال کرنے سے پہلے یہ مان لیں: ڈائمنڈز ایپ کے اندر ہی رہیں گے اور کسی کو منتقل یا نقد میں نہیں ہوں گے۔ کوائن صرف گوگل پلے سے خریدے جائیں گے۔ قواعد کی خلاف ورزی پر اکاؤنٹ معطل یا بند ہو سکتا ہے۔ لائیو رومز میں رپورٹ اور بلاک کا نظام دستیاب ہے۔ حتمی متن وکیل سے منظور کروا کر شامل کیا جائے گا۔</small></p>
+    <button class="btn" onclick="acceptTerms()">قبول کریں</button>
+  </div>
+</div>
+
+<div class="modal" id="gift">
+  <div class="card" id="giftBody"></div>
+</div>
+
+<script>
+const S = {
+  tab: 'home', coins: 500000, dia: 0, agreed: false, staff: false,
+  room: { title: 'چِل زون', bg: 1, seats: [
+    {n:'Host', vip:true}, {n:'Ali'}, null, {n:'Sara'},
+    null, {n:'Ahmed'}, null, null ]},
+  gifts: [
+    ['Bubble',100],['Dream Bunny',350],['Fireworks',1000],['Lightstick',5000],
+    ['Love-hammer',5000],['Diamond gun',10000],['Treasures',60000],['Fairytale Love',80000],
+    ['New Unicorn',100000],['Lily Bouquet',150000],['Neverland',200000],['Garden',200000],
+    ['Dinner',300000],['Love Deer',390000],['Lamborghini',900000],['Wedding',1500000]
+  ],
+  packs: [
+    {c:100000, p:200}, {c:200000, p:400}, {c:300000, p:600},
+    {c:500000, p:1000, extra:10000}, {c:1000000, p:2000, extra:20000},
+    {c:2000000, p:4000, extra:40000}
+  ],
+  vip: [
+    {n:'VIP 1', at:3000000, f:'روم کا بیک گراؤنڈ بدلنا، VIP فریم'},
+    {n:'VIP 2', at:6000000, f:'پروفائل میں متحرک (animated) تصویر یا کلپ'},
+    {n:'VIP 3', at:9000000, f:'خاص گفٹس، نمایاں پروفائل'},
+    {n:'VIP 4', at:12000000, f:'تمام فوائد، سب سے نمایاں فریم اور انٹری'}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+
+function tabs() {
+  const list = [['home','ہوم'],['store','اسٹور'],['profile','پروفائل'],['admin','ایڈمن']];
+  $('nav').innerHTML = list
+    .filter(([k]) => k !== 'admin' || S.staff)
+    .map(([k,l]) => `<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+}
+function go(t){ S.tab = t; render(); }
+
+function render() {
+  $('coins').textContent = '🪙 ' + fmt(S.coins);
+  $('dia').textContent = '💎 ' + fmt(S.dia);
+  tabs();
+  const v = {home, store, profile, admin}[S.tab];
+  $('app').innerHTML = v();
+}
+
+function home() {
+  return `
+  <div class="card">
+    <div class="tag">لائیو</div>
+    <h3>${S.room.title}</h3>
+    <small>آٹھ سیٹس، دو قطاروں میں چار چار</small>
+    <div class="seats" style="margin-top:12px">
+      ${S.room.seats.map((s,i)=> s
+        ? `<div class="seat ${s.vip?'frame-vip':''}">${s.n}</div>`
+        : `<div class="seat empty" onclick="joinSeat(${i})">خالی</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn" onclick="openGift()">🎁 تحفہ</button>
+      <button class="btn ghost" onclick="toast('مائیک کی درخواست بھیج دی گئی')">🎤 مائیک مانگیں</button>
+      <button class="btn ghost" onclick="toast('بیک گراؤنڈ VIP 1 سے بدلا جا سکتا ہے')">🖼️ بیک گراؤنڈ</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4 style="color:var(--gold);margin:0 0 6px">لیڈر بورڈ (اس ہفتے)</h4>
+    <small>اتوار رات 10 بجے PKT تک، ٹاپ 3 کو ایپ کے اندر فریم</small><br>
+    <span class="soon">PK مقابلہ: جلد آرہا ہے</span>
+  </div>`;
+}
+
+function store() {
+  return `
+  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">کوائن پیکیجز (گوگل پلے)</h4>
+    <small>قیمتیں گوگل پلے کے مقررہ ٹائر کے مطابق ہوں گی۔</small>
+    <div class="grid2" style="margin-top:10px">
+      ${S.packs.map(p=>`<div class="card gift"><b>${fmt(p.c)} 🪙</b>${p.extra?`<small>+${fmt(p.extra)} اضافی</small>`:''}<br>
+        <span>PKR ${fmt(p.p)}</span><br>
+        <button class="btn" style="margin-top:6px" onclick="toast('گوگل پلے بلنگ یہاں کھلے گی')">خریدیں</button></div>`).join('')}
+    </div></div>
+  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">VIP لیولز (ماہانہ)</h4>
+    ${S.vip.map(v=>`<p><span class="tag">${v.n}</span> ${fmt(v.at)} 🪙 ماہانہ خریداری — ${v.f}</p>`).join('')}
+    <small>لیول مہینے کے آخر تک برقرار رہتا ہے۔</small></div>
+  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">ڈائمنڈز سے خریداری</h4>
+    <small>ڈائمنڈز صرف ایپ کے اندر فریم اور انٹری پر خرچ ہوں گے۔ کسی کو منتقل یا نکالنا ممکن نہیں۔</small>
+    <p class="soon">فہرست جلد شامل ہوگی</p></div>`;
+}
+
+function profile() {
+  return `
+  <div class="card" style="text-align:center">
+    <div class="seat frame-vip" style="width:110px;margin:auto">آپ</div>
+    <h3>آپ کا نام</h3><small>ID: PP-10293</small>
+    <p><span class="tag">VIP 0</span></p>
+    <p><small>بایو یہاں لکھیں</small></p>
+  </div>
+  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">دوستی (BFF)</h4>
+    <small>BFF لگانے کے لیے 1,00,000 کوائن درکار ہیں۔ ختم کرنا مفت ہے۔</small><br>
+    <button class="btn" style="margin-top:8px" onclick="toast('کسی دوسرے یوزر کی ID درج کریں')">BFF لگائیں</button></div>`;
+}
+
+function admin() {
+  return `
+  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">ایڈمن پینل (صرف عملہ)</h4>
+    <p>بین، سسپنشن، رپورٹس، آڈٹ لاگ۔</p>
+    <p><span class="soon">تفصیلی ٹولز بعد میں</span></p></div>`;
+}
+
+function joinSeat(i){
+  if (S.room.seats[i]) return;
+  S.room.seats[i] = {n:'آپ'}; render();
+}
+
+function openGift(){
+  $('giftBody').innerHTML = `
+    <h4 style="color:var(--gold);margin-top:0">تحفہ منتخب کریں</h4>
+    <div class="grid2">
+      ${S.gifts.map(([n,p],i)=>`<div class="gift card" onclick="sendGift(${i})"><b>${n}</b>${fmt(p)} 🪙</div>`).join('')}
+    </div>
+    <button class="btn ghost" style="margin-top:10px" onclick="closeGift()">بند کریں</button>`;
+  $('gift').classList.add('show');
+}
+function closeGift(){ $('gift').classList.remove('show'); }
+
+function sendGift(i){
+  const [name, price] = S.gifts[i];
+  if (S.coins < price) { toast('کوائن کم ہیں، پہلے کوائن خریدیں'); return; }
+  S.coins -= price;
+  S.dia += price;   // 1:1 ڈائمنڈز، کوائن منتقل نہیں ہوتے
+  closeGift(); render();
+  toast(`${name} بھیج دیا گیا۔ ${fmt(price)} ڈائمنڈز وصول کنندہ کو ملے`);
+}
+
+function acceptTerms(){ S.agreed = true; $('agree').classList.remove('show'); render(); }
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#d4af37;color:#1a1300;padding:10px 14px;border-radius:10px;z-index:20;font-size:14px';
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2200);
+}
+
+// ڈیمو کے لیے: یہ URL کے ساتھ ?staff=1 لگانے سے ایڈمن ٹیب دکھتا ہے
+if (new URLSearchParams(location.search).get('staff')) S.staff = true;
+if (!S.agreed) $('agree').classList.add('show');
+render();
+</script>
+</body>
+</html>
