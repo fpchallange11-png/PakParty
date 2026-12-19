@@ -4,246 +4,294 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PAK PARTY</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root { --bg:#05261f; --card:#0b3d30; --gold:#d4af37; --gold2:#f5d77a; --txt:#f4f1e6; --mut:#9fbfb5; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--txt); padding-bottom:70px; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px;
-           border-bottom:1px solid var(--gold); background:#042019; position:sticky; top:0; z-index:5; }
+  :root { --bg:#071f1a; --card:#0d3329; --gold:#d4af37; --gold2:#f5d77a; --txt:#f4f1e6; --mut:#9fbfb5; --green:#1fbf75; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#042019; border-bottom:1px solid var(--gold); position:sticky; top:0; z-index:5; }
   .brand { color:var(--gold); font-weight:800; letter-spacing:1px; }
-  .wallet span { margin-inline-start:10px; font-size:13px; color:var(--gold2); }
-  main { padding:14px; }
+  .screen { padding:12px; padding-bottom:80px; }
   .card { background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:12px; margin-bottom:12px; }
-  .btn { background:linear-gradient(var(--gold2),var(--gold)); color:#1a1300; border:0; border-radius:10px;
-         padding:9px 14px; font-weight:700; cursor:pointer; }
+  .btn { background:linear-gradient(var(--gold2),var(--gold)); color:#1a1300; border:0; border-radius:10px; padding:9px 14px; font-weight:700; cursor:pointer; }
   .btn.ghost { background:none; color:var(--gold); border:1px solid var(--gold); }
-  .btn:disabled { opacity:.4; }
-  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#042019; border-top:1px solid var(--gold); }
-  nav button { flex:1; padding:12px 0; background:none; border:0; color:var(--mut); font-size:13px; }
-  nav button.on { color:var(--gold); font-weight:700; }
-  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .seat { aspect-ratio:1; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center;
-          justify-content:center; font-size:11px; text-align:center; background:#062d24; }
-  .seat.empty { color:var(--mut); border-style:dashed; }
-  .frame-vip { box-shadow:0 0 12px var(--gold2); }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .gift { text-align:center; font-size:13px; }
-  .gift b { display:block; color:var(--gold2); }
-  .tag { display:inline-block; background:var(--gold); color:#1a1300; border-radius:6px; padding:2px 8px; font-size:12px; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; padding:20px; z-index:9; }
-  .modal.show { display:flex; }
-  .modal .card { max-width:360px; width:100%; }
+  .btn.green { background:var(--green); color:#03140e; }
+  .btn.wide { width:100%; margin-top:8px; }
+  input, select { width:100%; padding:9px; margin-top:6px; border-radius:8px; border:1px solid var(--gold); background:#062d24; color:var(--txt); }
+  small, .mut { color:var(--mut); }
+  .tag { display:inline-block; background:var(--gold); color:#1a1300; border-radius:6px; padding:2px 8px; font-size:12px; font-weight:700; }
   .soon { opacity:.5; }
-  small { color:var(--mut); }
-  input { width:100%; padding:8px; border-radius:8px; border:1px solid var(--gold); background:#062d24; color:var(--txt); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .seat { aspect-ratio:1; border-radius:50%; border:2px solid var(--gold); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; background:#062d24; text-align:center; }
+  .seat.empty { border-style:dashed; color:var(--mut); }
+  .seat.vip { box-shadow:0 0 12px var(--gold2); }
+  .tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:#042019; border-top:1px solid var(--gold); z-index:6; }
+  .tabs button { flex:1; padding:10px 0; background:none; border:0; color:var(--mut); font-size:12px; }
+  .tabs button.on { color:var(--gold); font-weight:700; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:9; padding:20px; }
+  .modal.show { display:flex; }
+  .sheet { background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:14px; width:100%; max-width:360px; }
+  .mini { position:fixed; bottom:80px; left:12px; width:86px; height:86px; border-radius:14px; border:2px solid var(--green); background:#062d24; display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; z-index:7; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #1f4a3f; }
+  .avatar { width:56px; height:56px; border-radius:50%; border:2px solid var(--gold); background:#062d24; display:inline-flex; align-items:center; justify-content:center; }
+  .live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-inline-start:6px; }
+  .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); background:var(--gold); color:#1a1300; padding:10px 14px; border-radius:10px; z-index:20; font-size:14px; max-width:90%; text-align:center; }
 </style>
 </head>
 <body>
-<header>
+<div class="top">
   <div class="brand">PAK PARTY</div>
-  <div class="wallet">
-    <span id="coins">🪙 0</span><span id="dia">💎 0</span>
-  </div>
-</header>
-
-<main>
-  <!-- لاگ اِن کا حصہ -->
-  <div id="login" class="card" style="display:none">
-    <h3 style="color:var(--gold);margin-top:0">PAK PARTY میں خوش آمدید</h3>
-    <button class="btn" onclick="loginGoogle()">Gmail سے لاگ اِن</button>
-  </div>
-  <div id="app"></div>
-</main>
-<nav id="nav"></nav>
-
-<div class="modal" id="agree">
-  <div class="card">
-    <h3 style="color:var(--gold)">شرائط و ضوابط</h3>
-    <p><small>ایپ استعمال کرنے سے پہلے یہ مان لیں: ڈائمنڈز ایپ کے اندر ہی رہیں گے اور کسی کو منتقل یا نقد میں نہیں ہوں گے۔ کوائن صرف گوگل پلے سے خریدے جائیں گے۔ قواعد کی خلاف ورزی پر اکاؤنٹ معطل یا بند ہو سکتا ہے۔ حتمی متن وکیل سے منظور کروا کر شامل کیا جائے گا۔</small></p>
-    <button class="btn" onclick="acceptTerms()">قبول کریں</button>
-  </div>
+  <div id="wallet" style="font-size:13px;color:var(--gold2)"></div>
 </div>
-
-<div class="modal" id="gift">
-  <div class="card" id="giftBody"></div>
-</div>
+<div id="app"></div>
+<div class="tabs" id="tabs"></div>
+<div class="modal" id="exitModal"><div class="sheet" id="exitBody"></div></div>
+<div class="modal" id="giftModal"><div class="sheet" id="giftBody"></div></div>
 
 <script>
-// ===== Supabase کنکشن =====
-  const SUPABASE_URL = 'https://cggddazlqvsoezbzuxkv.supabase.co/rest/v1/';
-const SUPABASE_ANON_KEY = 'sb_publishable_lCuO7WKbw9oetXIZhlr5zw_ddbcuFMO';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// ===== ایپ کی حالت (فی الحال نمونہ ڈیٹا) =====
+// ===== حالت (نمونہ ڈیٹا؛ حقیقی ڈیٹا بعد میں Supabase سے آئے گا) =====
 const S = {
-  tab: 'home', coins: 500000, dia: 0, agreed: false, staff: false, user: null,
-  room: { title: 'چِل زون', seats: [
-    {n:'Host', vip:true}, {n:'Ali'}, null, {n:'Sara'},
-    null, {n:'Ahmed'}, null, null ]},
-  gifts: [
-    ['Bubble',100],['Dream Bunny',350],['Fireworks',1000],['Lightstick',5000],
-    ['Love-hammer',5000],['Diamond gun',10000],['Treasures',60000],['Fairytale Love',80000],
-    ['New Unicorn',100000],['Lily Bouquet',150000],['Neverland',200000],['Garden',200000],
-    ['Dinner',300000],['Love Deer',390000],['Lamborghini',900000],['Wedding',1500000]
+  screen: 'login', tab: 'party', coins: 0, dia: 0,
+  profile: { name: '', gender: '', age: '', bio: '' },
+  vip: 0, level: 1,
+  inRoom: false, minimized: false,
+  room: null,
+  rooms: [
+    { id: 1, name: 'چِل زون', host: 'Ali', count: 12 },
+    { id: 2, name: 'کراچی گپ شپ', host: 'Sara', count: 7 },
+    { id: 3, name: 'میوزک نائٹ', host: 'Ahmed', count: 21 },
+    { id: 4, name: 'دوستوں کا روم', host: 'Hira', count: 4 }
   ],
-  packs: [
-    {c:100000, p:200}, {c:200000, p:400}, {c:300000, p:600},
-    {c:500000, p:1000, extra:10000}, {c:1000000, p:2000, extra:20000},
-    {c:2000000, p:4000, extra:40000}
+  messages: [
+    { id: 'a', name: 'Ali', text: 'آج رات روم میں آئیں', inRoomId: 1 },
+    { id: 'b', name: 'Sara', text: 'کیا آپ نے گفٹ دیکھا؟', inRoomId: null },
+    { id: 'c', name: 'Ahmed', text: 'کل ملتے ہیں', inRoomId: 3 }
   ],
-  vip: [
-    {n:'VIP 1', at:3000000, f:'روم کا بیک گراؤنڈ بدلنا، VIP فریم'},
-    {n:'VIP 2', at:6000000, f:'پروفائل میں متحرک (animated) تصویر یا کلپ'},
-    {n:'VIP 3', at:9000000, f:'خاص گفٹس، نمایاں پروفائل'},
-    {n:'VIP 4', at:12000000, f:'تمام فوائد، سب سے نمایاں فریم اور انٹری'}
-  ]
+  chatWith: null,
+  gifts: [['Bubble',100],['Dream Bunny',350],['Fireworks',1000],['Lightstick',5000],['Love-hammer',5000],['Diamond gun',10000],['Treasures',60000],['Fairytale Love',80000],['New Unicorn',100000],['Lily Bouquet',150000],['Neverland',200000],['Garden',200000],['Dinner',300000],['Love Deer',390000],['Lamborghini',900000],['Wedding',1500000]],
+  packs: [[100000,200],[200000,400],[300000,600],[500000,1000,10000],[1000000,2000,20000],[2000000,4000,40000]]
 };
 
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
+function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function go(s){ S.screen = s; render(); }
 
-// ===== لاگ اِن =====
-async function loginGoogle() {
-  const { error } = await sb.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: window.location.href.split('?')[0] }
-  });
-  if (error) alert(error.message);
+// ===== لاگ اِن اور سیٹ اپ =====
+function loginScreen(){
+  return `<div class="screen" style="text-align:center;margin-top:30px">
+    <h2 style="color:var(--gold)">PAK PARTY</h2>
+    <p class="mut">لائیو آڈیو رومز، دوستی اور تفریح</p>
+    <button class="btn wide" onclick="toast('لاگ اِن Supabase سے بعد میں جڑے گا'); go('setup')">Gmail سے لاگ اِن</button>
+    <button class="btn ghost wide soon">Facebook (جلد آرہا ہے)</button>
+    <button class="btn ghost wide soon">فون نمبر (جلد آرہا ہے)</button>
+    <p class="mut" style="font-size:12px;margin-top:16px">لاگ اِن کر کے آپ شرائط اور رازداری کی پالیسی سے متفق ہوتے ہیں۔</p>
+  </div>`;
+}
+function setupScreen(){
+  return `<div class="screen">
+    <div class="card"><h3 style="color:var(--gold);margin-top:0">پروفائل مکمل کریں</h3>
+      <label>نام<input id="pn" value="${S.profile.name}"></label>
+      <label>جنس
+        <select id="pg">
+          <option value="">منتخب کریں</option>
+          <option ${S.profile.gender==='مرد'?'selected':''}>مرد</option>
+          <option ${S.profile.gender==='عورت'?'selected':''}>عورت</option>
+        </select></label>
+      <label>عمر<input id="pa" type="number" min="18" value="${S.profile.age}"></label>
+      <label>بایو<input id="pb" value="${S.profile.bio}"></label>
+      <button class="btn wide" onclick="saveProfile()">محفوظ کریں اور آگے بڑھیں</button>
+    </div></div>`;
+}
+function saveProfile(){
+  const n=$('pn').value.trim(), g=$('pg').value, a=+$('pa').value;
+  if(!n||!g||!a){ toast('نام، جنس اور عمر لکھنا ضروری ہے'); return; }
+  if(a<18){ toast('ایپ صرف 18 سال یا اس سے زیادہ عمر کے لیے ہے'); return; }
+  S.profile={name:n,gender:g,age:a,bio:$('pb').value};
+  S.screen='main'; S.tab='party'; render();
 }
 
-async function checkSession() {
-  const { data } = await sb.auth.getSession();
-  if (data.session) {
-    S.user = data.session.user;
-    $('login').style.display = 'none';
-  } else {
-    S.user = null;
-    $('login').style.display = 'block';
-  }
-  render();
-}
-
-sb.auth.onAuthStateChange(() => checkSession());
-
-// ===== نیویگیشن اور صفحات =====
-function tabs() {
-  const list = [['home','ہوم'],['store','اسٹور'],['profile','پروفائل'],['admin','ایڈمن']];
-  $('nav').innerHTML = list
-    .filter(([k]) => k !== 'admin' || S.staff)
-    .map(([k,l]) => `<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
-}
-function go(t){ S.tab = t; render(); }
-
-function render() {
-  $('coins').textContent = '🪙 ' + fmt(S.coins);
-  $('dia').textContent = '💎 ' + fmt(S.dia);
-  tabs();
-  const v = {home, store, profile, admin}[S.tab];
-  $('app').innerHTML = v();
-}
-
-function home() {
+// ===== مرکزی ٹیبز (4 ٹیب) =====
+function partyTab(){
   return `
-  <div class="card">
-    <div class="tag">لائیو</div>
-    <h3>${S.room.title}</h3>
-    <small>آٹھ سیٹس، دو قطاروں میں چار چار</small>
-    <div class="seats" style="margin-top:12px">
-      ${S.room.seats.map((s,i)=> s
-        ? `<div class="seat ${s.vip?'frame-vip':''}">${s.n}</div>`
-        : `<div class="seat empty" onclick="joinSeat(${i})">خالی</div>`).join('')}
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button class="btn" onclick="openGift()">🎁 تحفہ</button>
-      <button class="btn ghost" onclick="toast('مائیک کی درخواست بھیج دی گئی')">🎤 مائیک مانگیں</button>
-    </div>
+  <div class="card" style="text-align:center;opacity:.8">
+    <b>ہفتہ وار PK مقابلہ</b><br><span class="soon">جلد آرہا ہے</span>
   </div>
-  <div class="card">
-    <h4 style="color:var(--gold);margin:0 0 6px">لیڈر بورڈ (اس ہفتے)</h4>
-    <small>اتوار رات 10 بجے PKT تک، ٹاپ 3 کو ایپ کے اندر فریم</small><br>
-    <span class="soon">PK مقابلہ: جلد آرہا ہے</span>
+  <h4 style="margin:6px 0">لائیو آڈیو رومز</h4>
+  <div class="grid2">
+    ${S.rooms.map(r=>`<div class="card" onclick="enterRoom(${r.id})" style="cursor:pointer">
+      <div style="height:90px;border-radius:10px;background:linear-gradient(#0f5a45,#062d24);display:flex;align-items:center;justify-content:center;font-weight:700">${r.name}</div>
+      <div style="margin-top:6px">${r.host} <span class="live-dot"></span></div>
+      <small>${r.count} سننے والے</small></div>`).join('')}
+  </div>`;
+}
+function liveTab(){
+  return `<div class="card" style="text-align:center">
+    <h3 style="color:var(--gold)">اپنا روم شروع کریں</h3>
+    <input id="rn" placeholder="روم کا نام">
+    <button class="btn wide" onclick="goLive()">لائیو جائیں</button>
+  </div>`;
+}
+function goLive(){
+  const n=$('rn').value.trim()||(S.profile.name+' کا روم');
+  const id=Date.now();
+  S.rooms.unshift({id,name:n,host:S.profile.name,count:1});
+  enterRoom(id);
+}
+function messagesTab(){
+  const official = `<div class="card" style="border-color:var(--green)"><b>PAK PARTY آفیشل</b><br><small>ویلکم! گفتگو میں شائستگی رکھیں اور دھوکہ دہی سے بچیں۔</small></div>`;
+  return official + S.messages.map(m=>`<div class="row" onclick="openChat('${m.id}')" style="cursor:pointer">
+      <div><div class="avatar" style="width:44px;height:44px">${m.name[0]}</div></div>
+      <div style="flex:1;margin-inline-start:10px"><b>${m.name}</b>${m.inRoomId?'<span class="live-dot"></span> <small>لائیو ہے</small>':''}<br><small>${m.text}</small></div>
+      ${m.inRoomId?`<button class="btn ghost" onclick="event.stopPropagation();enterRoom(${m.inRoomId})">جائیں</button>`:''}
+    </div>`).join('');
+}
+function openChat(id){ S.chatWith=id; S.screen='chat'; render(); }
+function chatScreen(){
+  const m = S.messages.find(x=>x.id===S.chatWith);
+  return `<div class="screen">
+    <div class="row"><button class="btn ghost" onclick="go('main')">واپس</button>
+      <b>${m.name}</b>
+      <button class="btn ghost" onclick="reportUser()">رپورٹ / بلاک</button></div>
+    <div class="card"><small>${m.text}</small></div>
+    <div class="row"><input id="cm" placeholder="پیغام لکھیں"><button class="btn" style="margin-inline-start:8px" onclick="sendChat()">بھیجیں</button></div>
+  </div>`;
+}
+function sendChat(){ const v=$('cm').value.trim(); if(!v) return; toast('پیغام بھیج دیا گیا'); $('cm').value=''; }
+function reportUser(){ toast('رپورٹ موصول ہوگئی۔ بلاک کرنے کے لیے ایڈمن سے رابطہ کریں'); }
+
+function mineTab(){
+  return `
+  <div class="card" style="text-align:center">
+    <div class="avatar" style="width:90px;height:90px;margin:auto">${S.profile.name?S.profile.name[0]:'؟'}</div>
+    <h3>${S.profile.name||'صارف'}</h3>
+    <small>ID: PP-${(S.profile.name||'0').length*1234}</small>
+    <p><span class="tag">VIP ${S.vip}</span> <span class="tag">لیول ${S.level}</span></p>
+    <div class="row" style="justify-content:space-around"><div><b>0</b><br><small>فین</small></div><div><b>0</b><br><small>فالو</small></div><div><b>0</b><br><small>دوست</small></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><small>میرے کوائن</small><h3>${fmt(S.coins)}</h3><button class="btn wide" onclick="go('store')">مزید لیں</button></div>
+    <div class="card"><small>میرے ڈائمنڈز</small><h3>${fmt(S.dia)}</h3><small>صرف ایپ کے اندر استعمال</small></div>
+  </div>
+  <div class="grid2">
+    <button class="btn ghost" onclick="go('store')">اسٹور</button>
+    <button class="btn ghost" onclick="toast('VIP تفصیلات اسٹور میں دیکھیں'); go('store')">VIP</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row"><span>میرا آؤٹ فٹ (فریم اور انٹری)</span><span>›</span></div>
+    <div class="row"><span>یوزر لیول</span><span>${S.level}</span></div>
+    <div class="row"><span>پروفائل ایڈٹ کریں</span><span onclick="go('setup')">›</span></div>
+    <div class="row" style="border:0"><span class="soon">لیڈر بورڈ انعامات (جلد آرہا ہے)</span></div>
+  </div>`;
+}
+function storeScreen(){
+  return `<div class="screen">
+    <div class="row"><button class="btn ghost" onclick="go('main')">واپس</button><b>اسٹور</b><span></span></div>
+    <div class="card"><h4 style="margin:0 0 8px;color:var(--gold)">کوائن پیکیجز (گوگل پلے)</h4>
+      <div class="grid2">${S.packs.map(p=>`<div class="card" style="text-align:center"><b>${fmt(p[0])} 🪙</b>${p[2]?`<br><small>+${fmt(p[2])} اضافی</small>`:''}<br><small>PKR ${fmt(p[1])}</small><br><button class="btn wide" onclick="toast('گوگل پلے بلنگ یہاں کھلے گی')">خریدیں</button></div>`).join('')}</div>
+    </div>
+    <div class="card"><h4 style="margin:0 0 6px;color:var(--gold)">VIP لیولز (ماہانہ خریداری)</h4>
+      <p class="mut">3M، 6M، 9M، 12M کوائن۔ لیول مہینے کے آخر تک برقرار رہتا ہے۔</p></div>
+    <div class="card"><h4 style="margin:0 0 6px">ڈائمنڈز سے خریداری</h4><p class="soon">فریم اور انٹری کی فہرست جلد آرہی ہے</p></div>
   </div>`;
 }
 
-function store() {
-  return `
-  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">کوائن پیکیجز (گوگل پلے)</h4>
-    <small>قیمتیں گوگل پلے کے مقررہ ٹائر کے مطابق ہوں گی۔</small>
-    <div class="grid2" style="margin-top:10px">
-      ${S.packs.map(p=>`<div class="card gift"><b>${fmt(p.c)} 🪙</b>${p.extra?`<small>+${fmt(p.extra)} اضافی</small>`:''}<br>
-        <span>PKR ${fmt(p.p)}</span><br>
-        <button class="btn" style="margin-top:6px" onclick="toast('گوگل پلے بلنگ یہاں کھلے گی')">خریدیں</button></div>`).join('')}
-    </div></div>
-  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">VIP لیولز (ماہانہ)</h4>
-    ${S.vip.map(v=>`<p><span class="tag">${v.n}</span> ${fmt(v.at)} 🪙 ماہانہ خریداری — ${v.f}</p>`).join('')}
-    <small>لیول مہینے کے آخر تک برقرار رہتا ہے۔</small></div>
-  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">ڈائمنڈز سے خریداری</h4>
-    <small>ڈائمنڈز صرف ایپ کے اندر فریم اور انٹری پر خرچ ہوں گے۔ کسی کو منتقل یا نکالنا ممکن نہیں۔</small>
-    <p class="soon">فہرست جلد شامل ہوگی</p></div>`;
+// ===== روم =====
+function enterRoom(id){
+  const r = S.rooms.find(x=>x.id===id);
+  S.room = { ...r, seats: [{n:S.profile.name||'آپ',owner:true,vip:S.vip>0,admin:true}, {n:'Ali'}, null, {n:'Sara',admin:true}, null, {n:'Ahmed'}, null, null], owner:(r.host===S.profile.name) };
+  S.inRoom=true; S.minimized=false; S.screen='room'; render();
 }
-
-function profile() {
-  const name = S.user ? (S.user.email || 'صارف') : 'مہمان';
-  return `
-  <div class="card" style="text-align:center">
-    <div class="seat frame-vip" style="width:110px;margin:auto">آپ</div>
-    <h3>${name}</h3>
-    <p><span class="tag">VIP 0</span></p>
-  </div>
-  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">دوستی (BFF)</h4>
-    <small>BFF لگانے کے لیے 1,00,000 کوائن درکار ہیں۔ ختم کرنا مفت ہے۔</small><br>
-    <button class="btn" style="margin-top:8px" onclick="toast('کسی دوسرے یوزر کی ID درج کریں')">BFF لگائیں</button></div>
-  <div class="card"><button class="btn ghost" onclick="logout()">لاگ آؤٹ</button></div>`;
-}
-
-function admin() {
-  return `
-  <div class="card"><h4 style="color:var(--gold);margin:0 0 6px">ایڈمن پینل (صرف عملہ)</h4>
-    <p>بین، سسپنشن، رپورٹس، آڈٹ لاگ۔</p>
-    <p><span class="soon">تفصیلی ٹولز بعد میں</span></p></div>`;
-}
-
-async function logout() { await sb.auth.signOut(); }
-
-// ===== روم اور تحفے (نمونہ) =====
-function joinSeat(i){
-  if (S.room.seats[i]) return;
-  S.room.seats[i] = {n:'آپ'}; render();
-}
-
-function openGift(){
-  $('giftBody').innerHTML = `
-    <h4 style="color:var(--gold);margin-top:0">تحفہ منتخب کریں</h4>
-    <div class="grid2">
-      ${S.gifts.map(([n,p],i)=>`<div class="gift card" onclick="sendGift(${i})"><b>${n}</b>${fmt(p)} 🪙</div>`).join('')}
+function roomScreen(){
+  const r=S.room;
+  return `<div class="screen" style="padding-bottom:110px">
+    <div class="row"><b>${r.name}</b><button class="btn ghost" onclick="openExit()">✕</button></div>
+    <div class="card" style="text-align:center">
+      <small>سننے والے: ${r.count}</small>
+      <div class="grid4" style="margin-top:10px">
+        ${r.seats.map((s,i)=> s
+          ? `<div class="seat ${s.vip?'vip':''}">${s.n}${s.admin?'<small>ایڈمن</small>':''}</div>`
+          : `<div class="seat empty" onclick="takeSeat(${i})">${i+1}</div>`).join('')}
+      </div>
     </div>
-    <button class="btn ghost" style="margin-top:10px" onclick="closeGift()">بند کریں</button>`;
-  $('gift').classList.add('show');
+    <div class="card"><small>روم چیٹ</small><p class="mut" style="font-size:13px">آپ کو ہوسٹ کی طرف سے خوش آمدید</p></div>
+  </div>
+  <div class="tabs" style="justify-content:space-around;padding:8px;background:#042019">
+    <button class="btn ghost" onclick="toast('چیٹ بھیجیں')">چیٹ</button>
+    <button class="btn ghost" onclick="toast('ری ایکشن')">ری ایکشن</button>
+    <button class="btn" onclick="openGift()">🎁 تحفہ</button>
+    <button class="btn ghost" onclick="toast('ممبرز کی فہرست')">ممبرز</button>
+  </div>`;
 }
-function closeGift(){ $('gift').classList.remove('show'); }
+function takeSeat(i){ if(S.room.seats[i]) return; S.room.seats[i]={n:S.profile.name||'آپ'}; render(); }
 
+// ===== باہر نکلنے کے قواعد =====
+function openExit(){
+  const hasAdmin = S.room.seats.some(s=>s&&s.admin);
+  $('exitBody').innerHTML = `
+    <h4 style="margin-top:0;color:var(--gold)">روم سے نکلیں</h4>
+    <button class="btn wide" onclick="minimizeRoom()">چھوٹا کریں</button>
+    <button class="btn wide ${hasAdmin?'':'soon'}" onclick="leaveRoom()">روم چھوڑیں ${hasAdmin?'':'(ایڈمن موجود نہیں)'}</button>
+    ${S.room.owner?'<button class="btn wide ghost" onclick="closeRoom()">روم بند کریں</button>':''}
+    <button class="btn ghost wide" onclick="closeExit()">منسوخ</button>`;
+  $('exitModal').classList.add('show');
+}
+function closeExit(){ $('exitModal').classList.remove('show'); }
+function minimizeRoom(){ closeExit(); S.minimized=true; S.screen='main'; S.tab='party'; render(); }
+function leaveRoom(){
+  const hasAdmin = S.room.seats.some(s=>s&&s.admin);
+  if(!hasAdmin){ toast('روم میں ایڈمن موجود نہ ہو تو آپ روم نہیں چھوڑ سکتے'); return; }
+  closeExit(); S.inRoom=false; S.room=null; S.screen='main'; render();
+}
+function closeRoom(){
+  if(!S.room.owner){ toast('صرف مالک روم بند کر سکتا ہے'); return; }
+  S.rooms=S.rooms.filter(r=>r.id!==S.room.id);
+  closeExit(); S.inRoom=false; S.room=null; S.minimized=false; S.screen='main'; render();
+}
+function restoreRoom(){ S.minimized=false; S.screen='room'; render(); }
+
+// ===== تحفہ =====
+function openGift(){
+  $('giftBody').innerHTML = `<h4 style="margin-top:0;color:var(--gold)">تحفہ منتخب کریں</h4>
+    <div class="grid2">${S.gifts.map(([n,p],i)=>`<div class="card" style="text-align:center;cursor:pointer" onclick="sendGift(${i})"><b>${n}</b><br><small>${fmt(p)} 🪙</small></div>`).join('')}</div>
+    <button class="btn ghost wide" onclick="$('giftModal').classList.remove('show')">بند کریں</button>`;
+  $('giftModal').classList.add('show');
+}
 function sendGift(i){
-  const [name, price] = S.gifts[i];
-  if (S.coins < price) { toast('کوائن کم ہیں، پہلے کوائن خریدیں'); return; }
-  S.coins -= price;
-  S.dia += price;   // 1:1 ڈائمنڈز، کوائن منتقل نہیں ہوتے
-  closeGift(); render();
-  toast(`${name} بھیج دیا گیا۔ ${fmt(price)} ڈائمنڈز وصول کنندہ کو ملے`);
+  const [n,p]=S.gifts[i];
+  if(S.coins<p){ toast('کوائن کم ہیں، پہلے کوائن خریدیں'); return; }
+  S.coins-=p; S.dia+=p;
+  $('giftModal').classList.remove('show');
+  toast(`${n} بھیج دیا گیا۔ وصول کنندہ کو ${fmt(p)} ڈائمنڈز ملے`); render();
 }
 
-function acceptTerms(){ S.agreed = true; $('agree').classList.remove('show'); }
-
-function toast(msg){
-  const t = document.createElement('div');
-  t.textContent = msg;
-  t.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#d4af37;color:#1a1300;padding:10px 14px;border-radius:10px;z-index:20;font-size:14px';
-  document.body.appendChild(t); setTimeout(()=>t.remove(), 2200);
+// ===== نیچے کا ٹیب بار اور منی ببل =====
+function renderTabs(){
+  if(S.screen!=='main'){ $('tabs').innerHTML=''; return; }
+  const list=[['party','پارٹی'],['live','Go Live'],['messages','میسجز'],['mine','Mine']];
+  $('tabs').innerHTML = list.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';render()">${l}</button>`).join('');
+}
+function renderMini(){
+  if(!S.minimized || !S.room) return '';
+  return `<div class="mini" onclick="restoreRoom()">${S.room.name}</div>`;
 }
 
-// ===== شروع =====
-if (!S.agreed) $('agree').classList.add('show');
-checkSession();
+function render(){
+  $('wallet').textContent = S.screen==='main' ? `🪙 ${fmt(S.coins)}   💎 ${fmt(S.dia)}` : '';
+  let html='';
+  if(S.screen==='login') html=loginScreen();
+  else if(S.screen==='setup') html=setupScreen();
+  else if(S.screen==='chat') html=chatScreen();
+  else if(S.screen==='store') html=storeScreen();
+  else if(S.screen==='room') html=roomScreen();
+  else if(S.screen==='main'){
+    const tabMap={party:partyTab,live:liveTab,messages:messagesTab,mine:mineTab};
+    html='<div class="screen">'+tabMap[S.tab]()+'</div>';
+  }
+  $('app').innerHTML = html + renderMini();
+  renderTabs();
+}
+render();
 </script>
 </body>
 </html>
